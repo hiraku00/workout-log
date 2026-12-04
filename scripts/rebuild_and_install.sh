@@ -51,6 +51,10 @@ if ! device_reachable; then
   exit 0
 fi
 
+if ! acquire_device_lock; then
+  echo "Another app is rebuilding for this device. Skipping." >> "$LOG_FILE"
+  exit 0
+fi
 
 # Pull the app's own auto-exported JSON backup off the device before
 # touching the install (same logic also runs every 30 minutes on its own
