@@ -21,6 +21,20 @@ device_reachable() {
   [[ "$DEVICE_STATE" == "connected" || "$DEVICE_STATE" == "available"* ]]
 }
 
+# Shared with the other apps that rebuild onto the same iPhone (Meal Log uses
+# the same path), so two xcodebuild / install runs never overlap. Returns 0
+# when this run holds the lock; it is released when the script exits. A lock
+# older than 60 minutes is treated as left over from a crashed run.
+DEVICE_LOCK="$HOME/Library/Caches/ios-device-rebuild.lock"
+
+acquire_device_lock() {
+  if [[ -d "$DEVICE_LOCK" && -n "$(find "$DEVICE_LOCK" -maxdepth 0 -mmin +60 2>/dev/null)" ]]; then
+    rmdir "$DEVICE_LOCK" 2>/dev/null || true
+  fi
+  mkdir "$DEVICE_LOCK" 2>/dev/null || return 1
+  trap 'rmdir "$DEVICE_LOCK" 2>/dev/null || true' EXIT
+}
+
 # Deletes log files older than LOG_RETENTION_DAYS (default 14) from LOG_DIR.
 # Call this once per run, after LOG_FILE for the current run already exists,
 # so a script never deletes the very file it's about to write to.
