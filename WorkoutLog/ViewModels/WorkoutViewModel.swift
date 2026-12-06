@@ -88,6 +88,7 @@ final class WorkoutViewModel {
         guard let workout = activeWorkout else { return }
         workout.isActive = false
         activeWorkout = nil
+        Task { @MainActor in DashboardSync.shared.requestSync() }
     }
 
     /// 指定日のワークアウトを取得（なければ nil）

@@ -76,6 +76,15 @@ Mac側では[scripts/daily_backup.sh](scripts/daily_backup.sh)が、このJSON�
 
 アプリ内でワークアウトを削除すると、そのIDを端末内に「削除済み」として記録します（[DeletedWorkoutTombstones](WorkoutLog/Utilities/DeletedWorkoutTombstones.swift)）。Mac側のバックアップは最大30世代保持されているため、削除後に古い世代が復元用ファイルとして送り込まれる可能性がありますが、このIDが記録されている限り復元処理はその記録をスキップします。アンインストール等でデータコンテナごと失われた場合はこの記録も一緒に消えるため、正規の復元シナリオは従来通り機能します。削除操作の直後にはアプリ側の自動書き出し（`Documents/workoutlog_backup.json`）もその場で最新化し、Mac側の次回バックアップ取得が削除後の状態に早く追いつくようにしています。
 
+### dashboard との同期
+
+記録は端末（SwiftData）が正本のまま、dashboard の `/workouts` タブへ送り、Web で直した内容を受け取ります（[Sync/](WorkoutLog/Sync/)、設計は dashboard の `docs/workout-log-design.md`）。ジムで電波が無くても記録でき、つながったときにまとめてそろいます。
+
+- **いつ送るか**: アプリを前に出したとき・ホームへ戻るとき・ワークアウト終了時。「同期」タブの「dashboard」から手動でも送れます。変更のある記録だけを内容のハッシュで見分け、20件ずつ送ります。
+- **ぶつかったとき**: 端末と Web の両方で直した記録は Web の内容を残し、端末側の内容は dashboard に控えます。トレーニング中の記録は Web で直せず、Web からの変更も取り込みません。
+- **削除**: 端末で消した記録は dashboard 側も「削除済み」にします（Web から戻せます）。Web で消した記録は端末からも消え、上記の削除済みIDに記録されるため、Mac の自動復元で復活しません。
+- **接続情報**: Cloudflare Access の Service Token を Keychain にだけ置きます（バックアップに入りません）。Mac のキーチェーン（サービス名 `workout-log:ios-token`）から [scripts/push_connection.sh](scripts/push_connection.sh) で端末へ送ると、アプリが次に開いたときに Keychain へ移し、ファイルを消します。`scripts/config.local.sh`（コミットしない。`config.local.sh.example` を参照）に `BASE_URL` を書いておきます。
+
 ### 自動化状態の確認画面（アプリ内）
 
 アプリの「同期」タブ（[SyncStatusView](WorkoutLog/Views/Sync/SyncStatusView.swift)）で、証明書の有効期限・最終バックアップ日時・最終リビルド日時・次回リビルド予定日を確認できます。証明書の有効期限はこの端末のprofileから直接読み取り（Mac不要）、バックアップ・リビルドの成否はMac側スクリプトが`devicectl device copy to`で送り込む`Documents/workoutlog_status.json`（[DeviceSyncStatus](WorkoutLog/Utilities/DeviceSyncStatus.swift)）から読み取ります。
@@ -103,7 +112,7 @@ Mac側では[scripts/daily_backup.sh](scripts/daily_backup.sh)が、このJSON�
 
 初回起動時、`ExercisePresets.swift`に定義された16種目をSwiftDataへ投入します（[ExerciseTemplateSeeder](WorkoutLog/Utilities/ExerciseTemplateSeeder.swift)）。プリセットの元データはJSON等の外部ファイルではなく、Swiftコードで管理しています。手動追加したカスタム種目もプリセットと同じSwiftDataへ端末内データとして保存されます。以後は保存済みデータを使用するため、起動のたびに重複追加されることはありません。同名のカスタム種目を先に追加していた場合は、削除して作り直すのではなくそのレコードを内蔵種目へ昇格させるため（IDは変わらない）、それまでの記録・ベスト更新（PR）は引き継がれます。
 
-現在はCloudKitやアカウント同期、エクスポート機能を実装していません。アプリを削除すると端末内データも失われる可能性があります。設定画面の「全データを削除」では、ワークアウト、ワークアウト内の種目、セット記録を削除します。
+CloudKitやアカウント同期は実装していません（dashboard への同期は上記のとおり任意）。アプリを削除すると端末内データも失われる可能性があります。設定画面の「全データを削除」では、ワークアウト、ワークアウト内の種目、セット記録を削除します。
 
 ## プロジェクト構成
 

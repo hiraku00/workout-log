@@ -14,9 +14,12 @@ struct WorkoutLogApp: App {
                 WorkoutExercise.self,
                 ExerciseSet.self,
                 ExerciseTemplate.self,
+                WorkoutSyncState.self,
+                SyncMeta.self,
             ])
             let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
             modelContainer = try ModelContainer(for: schema, configurations: [config])
+            DashboardSync.shared.configure(container: modelContainer)
         } catch {
             fatalError("SwiftData ModelContainerの初期化に失敗しました: \(error)")
         }
@@ -32,6 +35,9 @@ struct WorkoutLogApp: App {
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .background {
                 DataBackupExporter.export(modelContext: modelContainer.mainContext)
+                DashboardSync.shared.syncInBackground()
+            } else if newPhase == .active {
+                Task { await DashboardSync.shared.syncNow() }
             }
         }
     }
