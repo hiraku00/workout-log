@@ -13,6 +13,7 @@ struct WorkoutTimeCard: View {
             HStack(spacing: 12) {
                 timeItem("開始", workout.startAt)
                 timeItem("終了", workout.endAt)
+                durationItem
                 Spacer()
                 Image(systemName: "pencil")
                     .font(AppFont.subheadline)
@@ -25,6 +26,26 @@ struct WorkoutTimeCard: View {
         .sheet(isPresented: $showingEditor) {
             WorkoutTimeEditor(workout: workout)
         }
+    }
+
+    private var durationItem: some View {
+        HStack(spacing: 6) {
+            Text("時間")
+                .font(AppFont.caption)
+                .foregroundStyle(.secondary)
+            Text(Self.durationText(workout.trainingDuration))
+                .font(AppFont.headline)
+                .monospacedDigit()
+        }
+    }
+
+    /// 例: 37分 / 1時間05分。算出できない場合は「--」。
+    static func durationText(_ duration: TimeInterval?) -> String {
+        guard let duration else { return "--" }
+        let minutes = Int((duration / 60).rounded())
+        return minutes >= 60
+            ? String(format: "%d時間%02d分", minutes / 60, minutes % 60)
+            : "\(minutes)分"
     }
 
     private func timeItem(_ label: String, _ date: Date?) -> some View {

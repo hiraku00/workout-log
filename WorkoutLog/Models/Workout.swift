@@ -63,6 +63,12 @@ final class Workout {
     /// 終了時刻（編集値があれば優先、なければ最後のセットの記録時刻）
     var endAt: Date? { editedEndAt ?? sameDayCompletionDates.max() }
 
+    /// トレーニング時間（秒）。開始・終了の両方があり、終了が開始以降のときだけ返す。
+    var trainingDuration: TimeInterval? {
+        guard let startAt, let endAt, endAt >= startAt else { return nil }
+        return endAt.timeIntervalSince(startAt)
+    }
+
     init(date: Date = .now, name: String = "") {
         self.date = date
         self.name = name

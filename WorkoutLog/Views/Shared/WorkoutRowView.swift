@@ -37,8 +37,8 @@ struct WorkoutRowView: View {
 
                 HStack(spacing: 12) {
                     // 種目数
-                    if !workout.workoutExercises.isEmpty {
-                        Label("\(workout.workoutExercises.count)種目", systemImage: "list.bullet")
+                    if workout.completedExerciseCount > 0 {
+                        Label("\(workout.completedExerciseCount)種目", systemImage: "list.bullet")
                             .font(AppFont.caption)
                             .foregroundStyle(.secondary)
                     }
