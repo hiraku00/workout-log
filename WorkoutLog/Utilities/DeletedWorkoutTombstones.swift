@@ -30,6 +30,14 @@ enum DeletedWorkoutTombstones {
         for id in ids { record(id) }
     }
 
+    /// dashboard 側の内容を取り込んだ記録は、削除済みの印を外す（Web で戻した記録など）。
+    static func remove(_ id: UUID) {
+        var ids = storedIDStrings()
+        let before = ids.count
+        ids.removeAll { $0 == id.uuidString }
+        if ids.count != before { UserDefaults.standard.set(ids, forKey: key) }
+    }
+
     static func contains(_ id: UUID) -> Bool {
         storedIDStrings().contains(id.uuidString)
     }

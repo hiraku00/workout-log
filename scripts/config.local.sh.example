@@ -1,0 +1,2 @@
+# config.local.sh に写して、自分の値を入れる（config.local.sh はコミットしない）。
+BASE_URL=""  # 例: https://example.example.workers.dev

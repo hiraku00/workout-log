@@ -38,3 +38,6 @@ buildServer.json
 *.sqlite-shm
 *.sqlite-wal
 *.store
+
+# 端末ごとの設定（dashboard の URL）
+scripts/config.local.sh

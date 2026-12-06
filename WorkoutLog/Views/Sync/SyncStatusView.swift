@@ -5,6 +5,7 @@ import SwiftUI
 /// リビルドの成否はMac側スクリプトが送り込むworkoutlog_status.jsonから読む。
 struct SyncStatusView: View {
     private let calendar = Calendar.current
+    private var dashboard: DashboardSync { DashboardSync.shared }
     private static let trustSteps = "Settings → General → VPN & Device Management → Trust"
 
     private var profileExpiration: Date? {
@@ -18,6 +19,8 @@ struct SyncStatusView: View {
     var body: some View {
         NavigationStack {
             List {
+                dashboardSection
+
                 Section {
                     if let profileExpiration {
                         let remainingDays = daysUntil(profileExpiration)
@@ -93,6 +96,54 @@ struct SyncStatusView: View {
             .navigationTitle("自動リビルド")
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+
+    // MARK: - dashboard との同期
+
+    @ViewBuilder
+    private var dashboardSection: some View {
+        Section {
+            if dashboard.isConfigured {
+                let failing = dashboard.lastError != nil
+                statusRow(
+                    title: "最後に同期",
+                    value: dashboard.lastSuccessAt.map(dateTimeString) ?? "まだ同期していません",
+                    subtitle: "記録をdashboard（Web）へ送り、Webで直した分を受け取った日時",
+                    action: failing ? "\(dashboard.lastError ?? "")。次に開いたときに、もう一度試します" : nil,
+                    isWarning: failing
+                )
+                statusRow(
+                    title: "送っていない記録",
+                    value: "\(dashboard.pendingCount)件",
+                    subtitle: "端末で変わったが、まだdashboardへ届いていない記録",
+                    action: nil,
+                    isWarning: false
+                )
+                Button {
+                    Task { await dashboard.syncNow() }
+                } label: {
+                    HStack {
+                        Text("今すぐ同期")
+                        if dashboard.isRunning { Spacer(); ProgressView() }
+                    }
+                }
+                .disabled(dashboard.isRunning)
+            } else {
+                statusRow(
+                    title: "接続",
+                    value: "未設定",
+                    subtitle: "Macの scripts/push_connection.sh で接続情報を送るか、下から入力してください",
+                    action: nil,
+                    isWarning: true
+                )
+            }
+            NavigationLink("接続を入力・削除") { DashboardConnectionView() }
+        } header: {
+            Text("dashboardとの同期")
+        } footer: {
+            Text("ホームに戻ったとき・アプリを開いたとき・ワークアウトを終えたときに自動で同期します。電波が無いときは、つながったときに送ります。")
+        }
+        .onAppear { dashboard.refreshStatus() }
     }
 
     private func statusRow(title: String, value: String, subtitle: String, action: String?, isWarning: Bool) -> some View {
