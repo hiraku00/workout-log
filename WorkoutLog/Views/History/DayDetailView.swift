@@ -131,6 +131,8 @@ struct DayPageView: View {
                 // ワークアウトがある日：種目・セット一覧を表示
                 ScrollView {
                     VStack(spacing: 16) {
+                        WorkoutTimeCard(workout: workout)
+
                         ForEach(workout.sortedExercises) { workoutExercise in
                             ExerciseSummaryCard(workoutExercise: workoutExercise)
                         }

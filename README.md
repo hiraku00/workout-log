@@ -5,6 +5,7 @@ Workout Logは、日々の筋力トレーニングをiPhoneで記録するSwiftU
 ## 主な機能
 
 - 日付ごとのワークアウト記録
+- 開始・終了時刻の記録（その日の最初・最後のセット完了時刻から自動計算。タップして手動編集も可能）
 - 重量、回数、推定1RM、セットNotesの入力
 - 休憩タイマー（AlarmKit。利用できない場合はローカル通知へフォールバック）
 - 月間カレンダーとトレーニング実施日の表示
@@ -79,15 +80,21 @@ Mac側では[scripts/daily_backup.sh](scripts/daily_backup.sh)が、このJSON�
 
 アプリの「同期」タブ（[SyncStatusView](WorkoutLog/Views/Sync/SyncStatusView.swift)）で、証明書の有効期限・最終バックアップ日時・最終リビルド日時・次回リビルド予定日を確認できます。証明書の有効期限はこの端末のprofileから直接読み取り（Mac不要）、バックアップ・リビルドの成否はMac側スクリプトが`devicectl device copy to`で送り込む`Documents/workoutlog_status.json`（[DeviceSyncStatus](WorkoutLog/Utilities/DeviceSyncStatus.swift)）から読み取ります。
 
+### 開始・終了時刻
+
+セットの完了チェックを付けた日時を`ExerciseSet.completedAt`に保存し、その日（ワークアウトの日付と同じ日）の最初と最後を開始・終了時刻として表示します。後日まとめて入力したセットは数えません。手動で編集した時刻は`Workout.editedStartAt` / `editedEndAt`に保存され、自動計算より優先されます（「セットの記録時刻に戻す」で解除）。
+
+`completedAt`導入前の記録は、初回起動時に一度だけSwiftDataの変更履歴から完了日時を補完します（[SetCompletionBackfill](WorkoutLog/Utilities/SetCompletionBackfill.swift)）。当日の履歴が残っていない日は`--:--`表示になるため、手動で入力してください。
+
 ## データ保存
 
 ユーザーの入力データはSwiftDataにより端末内のアプリ専用領域へ保存されます。Gitリポジトリや外部サーバーには保存されません（自動バックアップされたJSONのみ、上記の通りローカルMacの`~/Library/Application Support/WorkoutLogBackups/`に保存されます）。
 
 | データ | 保存先 | 内容 |
 |---|---|---|
-| Workout | SwiftData | 日付、名前、時間、Notes、進行状態 |
+| Workout | SwiftData | 日付、名前、時間、Notes、進行状態、編集した開始・終了時刻 |
 | WorkoutExercise | SwiftData | ワークアウト内の種目と並び順 |
-| ExerciseSet | SwiftData | 重量、回数、Notes、並び順 |
+| ExerciseSet | SwiftData | 重量、回数、Notes、並び順、完了日時 |
 | ExerciseTemplate | SwiftData | プリセット種目とカスタム種目 |
 | 重量単位 | AppStorage | kg / lbs |
 | 休憩時間 | AppStorage | タイマーの既定秒数 |

@@ -24,6 +24,8 @@ struct WorkoutBackup: Codable {
         var duration: TimeInterval
         var notes: String
         var isActive: Bool
+        var editedStartAt: Date?
+        var editedEndAt: Date?
         var exercises: [WorkoutBackup_Exercise]
     }
 
@@ -42,6 +44,7 @@ struct WorkoutBackup: Codable {
         var reps: Int
         var isCompleted: Bool
         var comment: String
+        var completedAt: Date?
     }
 }
 
@@ -77,6 +80,8 @@ enum DataBackupExporter {
                         duration: workout.duration,
                         notes: workout.notes,
                         isActive: workout.isActive,
+                        editedStartAt: workout.editedStartAt,
+                        editedEndAt: workout.editedEndAt,
                         exercises: workout.sortedExercises.map { exercise in
                             .init(
                                 id: exercise.id,
@@ -90,7 +95,8 @@ enum DataBackupExporter {
                                         weight: set.weight,
                                         reps: set.reps,
                                         isCompleted: set.isCompleted,
-                                        comment: set.comment
+                                        comment: set.comment,
+                                        completedAt: set.completedAt
                                     )
                                 }
                             )
@@ -154,6 +160,8 @@ enum DataBackupImporter {
                 workout.id = workoutBackup.id
                 workout.duration = workoutBackup.duration
                 workout.notes = workoutBackup.notes
+                workout.editedStartAt = workoutBackup.editedStartAt
+                workout.editedEndAt = workoutBackup.editedEndAt
                 // 進行中フラグは復元しない。中断済みワークアウトが「進行中」として
                 // 突然再開されるのを避けるため、常に完了扱いとして復元する。
                 workout.isActive = false
@@ -172,6 +180,7 @@ enum DataBackupImporter {
                         set.id = setBackup.id
                         set.isCompleted = setBackup.isCompleted
                         set.comment = setBackup.comment
+                        set.completedAt = setBackup.completedAt
                         set.workoutExercise = exercise
                         modelContext.insert(set)
                     }

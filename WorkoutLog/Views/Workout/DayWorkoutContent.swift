@@ -24,6 +24,8 @@ struct DayWorkoutContent: View {
             if let workout {
                 headerSummarySection(for: workout)
 
+                WorkoutTimeCard(workout: workout)
+
                 // 過去日を見ている時は、下までスクロールしなくてもすぐコピーできるよう
                 // 記録一覧より前に置く。
                 if !Calendar.current.isDateInToday(targetDate), !workout.sortedExercises.isEmpty {

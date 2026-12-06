@@ -11,6 +11,10 @@ final class Workout {
     /// 経過時間（秒単位）
     var duration: TimeInterval = 0
     var notes: String = ""
+    /// 手で編集した開始時刻（nilならセットの記録から自動計算）
+    var editedStartAt: Date?
+    /// 手で編集した終了時刻（nilならセットの記録から自動計算）
+    var editedEndAt: Date?
     /// 現在進行中かどうか
     var isActive: Bool = false
 
@@ -46,6 +50,18 @@ final class Workout {
     var totalReps: Int {
         completedSets.reduce(0) { $0 + $1.reps }
     }
+
+    /// ワークアウトの日のうちに完了したセットの日時。後日まとめて入力した分は含めない。
+    private var sameDayCompletionDates: [Date] {
+        completedSets.compactMap(\.completedAt)
+            .filter { Calendar.current.isDate($0, inSameDayAs: date) }
+    }
+
+    /// 開始時刻（編集値があれば優先、なければ最初のセットの記録時刻）
+    var startAt: Date? { editedStartAt ?? sameDayCompletionDates.min() }
+
+    /// 終了時刻（編集値があれば優先、なければ最後のセットの記録時刻）
+    var endAt: Date? { editedEndAt ?? sameDayCompletionDates.max() }
 
     init(date: Date = .now, name: String = "") {
         self.date = date
