@@ -137,7 +137,7 @@ struct WorkoutDetailView: View {
             // 統計の表示（種目数とボリュームに厳選）
             HStack(spacing: 0) {
                 StatItem(
-                    value: "\(workout.workoutExercises.count)",
+                    value: "\(workout.completedExerciseCount)",
                     label: "種目数",
                     icon: "list.bullet",
                     color: .indigo

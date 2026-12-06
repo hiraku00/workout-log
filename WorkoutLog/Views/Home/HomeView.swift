@@ -210,7 +210,7 @@ struct HomeView: View {
                     Text(workout.isActive ? "トレーニングを入力中" : "今日のトレーニング")
                         .font(AppFont.headline)
                         .fontWeight(.semibold)
-                    Text("\(workout.workoutExercises.count)種目・\(workout.totalSets)セット")
+                    Text("\(workout.completedExerciseCount)種目・\(workout.totalSets)セット")
                         .font(AppFont.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -232,7 +232,7 @@ struct HomeView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(AppPressableStyle())
-        .accessibilityLabel("今日のトレーニング、\(workout.workoutExercises.count)種目、\(workout.totalSets)セット")
+        .accessibilityLabel("今日のトレーニング、\(workout.completedExerciseCount)種目、\(workout.totalSets)セット")
     }
 
     private func emptyTodayCard(previousWorkout: Workout?) -> some View {
@@ -243,7 +243,7 @@ struct HomeView: View {
                     .fontWeight(.semibold)
 
                 if let previousWorkout {
-                    Text("前回は\(previousWorkout.date.monthDayString)・\(previousWorkout.workoutExercises.count)種目")
+                    Text("前回は\(previousWorkout.date.monthDayString)・\(previousWorkout.completedExerciseCount)種目")
                         .font(AppFont.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
