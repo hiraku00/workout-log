@@ -73,6 +73,7 @@ struct AppRootView: View {
                 if !isInitialized {
                     DataBackupImporter.restoreIfNeeded(modelContext: modelContext)
                     seedExerciseTemplatesIfNeeded()
+                    SetCompletionBackfill.runIfNeeded(modelContext: modelContext)
                     if let active = activeWorkouts.first {
                         viewModel.resumeWorkout(active)
                     }

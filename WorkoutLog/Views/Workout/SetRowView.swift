@@ -64,7 +64,7 @@ struct SetRowView: View {
                 Spacer(minLength: SetRowLayout.minimumGap)
 
                 Button {
-                    exerciseSet.isCompleted.toggle()
+                    exerciseSet.setCompleted(!exerciseSet.isCompleted)
                     if exerciseSet.isCompleted { onCompleted() }
                 } label: {
                     Image(systemName: exerciseSet.isCompleted ? "checkmark.circle.fill" : "circle")

@@ -13,6 +13,8 @@ final class ExerciseSet {
     var reps: Int = 0
     /// このセットを完了チェックしたか
     var isCompleted: Bool = false
+    /// 完了チェックを付けた日時（未完了、または記録がない場合はnil）
+    var completedAt: Date?
     /// セットのコメント
     var comment: String = ""
 
@@ -22,6 +24,12 @@ final class ExerciseSet {
         self.order = order
         self.weight = weight
         self.reps = reps
+    }
+
+    /// 完了状態と完了日時を揃えて更新する
+    func setCompleted(_ completed: Bool, at date: Date = .now) {
+        isCompleted = completed
+        completedAt = completed ? date : nil
     }
 
     /// 自重を表す重量値（kg換算なし）

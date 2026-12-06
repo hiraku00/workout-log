@@ -21,6 +21,8 @@ struct WorkoutDetailView: View {
                 // ヘッダー統計カード
                 statsCard
 
+                WorkoutTimeCard(workout: workout)
+
                 // アクションボタン
                 if !workout.isActive {
                     VStack(spacing: 12) {
